@@ -1,20 +1,35 @@
 # pp-va
 
+English | [Português (Brasil)](README.pt-BR.md)
+
+[![open.mp](https://img.shields.io/badge/open.mp-✔-green.svg)](https://www.open.mp/)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Variadic argument forwarding for Pawn using PawnPlus. Provides reusable formatting
 helpers backed by PawnPlus, plus optional direct argument spreading.
 
-## Requirements and installation
+## Features
+
+- `PP_Format`, `PP_Printf` and `PP_FormatReturn` to format a wrapper's optional arguments
+- `PP_GetArgumentReferences` to hand the raw arguments to other natives as a PawnPlus list
+- Optional direct argument spreading with `___(n)`, which can be turned off with `PP_VA_DISABLE_SPREAD`
+
+## Requirements
 
 - open.mp and its standard includes.
 - [PawnPlus](https://github.com/IS4Code/PawnPlus): install a matching include/plugin
   pair and load the plugin. Tested with 1.5.3.
 - Pawn compiler 3.10.11 is the tested compiler.
 
+## Installation
+
 Copy the contents of `includes/` into your compiler's include path, including
 the bundled `amx_assembly/` directory, then use
 `#include <pp-va>`. This is an include library, not a separate server plugin.
 
-## Formatting a wrapper's arguments
+## Usage
+
+### Formatting a wrapper's arguments
 
 ```pawn
 #include <pp-va>
@@ -30,7 +45,7 @@ stock SendFormatted(playerid, colour, const template[], OPEN_MP_TAGS:...)
 // SendFormatted(playerid, -1, "%s earned $%d", "Alice", 500);
 ```
 
-## Printing and returning formatted arrays
+### Printing and returning formatted arrays
 
 ```pawn
 stock SendFormatted(playerid, colour, const template[], AnyTag:...)
@@ -61,7 +76,7 @@ when no optional arguments are present.
 For other native calls without direct spreading, use `PP_GetArgumentReferences()`
 and PawnPlus's list argument expansion.
 
-## Direct argument spreading
+### Direct argument spreading
 
 Direct argument spreading is enabled by default:
 
@@ -111,6 +126,8 @@ including pp-va if needed. The standalone AMX scanner requires
 `CODE_SCAN_MAX_PATTERN >= 64`; pp-va sets it to 64 when it is not already defined.
 Allow at least 8192 cells of stack/heap for initialization with the default limits.
 
+### Disabling spreading
+
 To disable spreading, define `PP_VA_DISABLE_SPREAD` before including pp-va:
 
 ```pawn
@@ -122,9 +139,9 @@ The `PP_*` helpers still work without the AMX dependency. When moving to a compi
 with its own spreading support, use this switch and adapt calls to the compiler's
 syntax as needed. pp-va makes no assumption about future compiler syntax.
 
-## API
+### API
 
-### PP_Format(output[], size, const template[], first, levels = 1)
+#### PP_Format(output[], size, const template[], first, levels = 1)
 
 Formats the target caller's optional arguments with open.mp's `format` native.
 `first` is the number of fixed parameters in that caller, not this helper.
@@ -135,7 +152,7 @@ Strings, integers, floats, widths, precision and escaping follow open.mp formatt
 rules. The output is bounded by `size`, including its terminator. When there are no
 optional arguments, the template is copied literally: `%d` and `%%` remain intact.
 
-### List:PP_GetArgumentReferences(first, levels = 1)
+#### List:PP_GetArgumentReferences(first, levels = 1)
 
 Returns a PawnPlus list of raw argument cells after the fixed parameters. Pawn's
 variadic parameters are references, so these cells hold addresses, not copied
@@ -179,22 +196,6 @@ stock Outer(const template[], OPEN_MP_TAGS:...)
 }
 ```
 
-## Releases
-
-Push a version tag on a commit containing the release workflow to publish a GitHub release:
-
-```bash
-git tag -a v1.0.0 -m "Release v1.0.0"
-git push origin v1.0.0
-```
-
-Use `vMAJOR.MINOR.PATCH` for stable releases, or append `-alpha.N`, `-beta.N`
-or `-rc.N` for prereleases (for example, `v1.1.0-beta.1`).
-The workflow publishes ZIP and tar.gz archives containing the include, example,
-documentation, license and dependency list, plus `SHA256SUMS` and automatically
-generated release notes. The required `amx_assembly` headers are included;
-open.mp and PawnPlus must be installed separately.
-
 ## Tests
 
 Use `--include-dir /path/to/includes` when dependencies are installed outside
@@ -216,11 +217,27 @@ To test spreading with the bundled AMX headers, add `--spread`. Run with
 `--optimization 0` and `--optimization 1` to check both supported modes. The normal
 suite verifies that `___` is not defined when `PP_VA_DISABLE_SPREAD` is defined.
 
-## License
+## Releases
 
-The original code is available under [MIT](LICENSE) © 2026 itsneufox.
-The `pp-va.inc` contains code adapted from YSI's y_va by Alex "Y_Less" Cole and contributors and is distributed under [MPL 1.1](LICENSE). Attribution is preserved in the source header. The bundled AMX headers retain their original license notices.
+Push a version tag on a commit containing the release workflow to publish a GitHub release:
+
+```bash
+git tag -a v1.0.0 -m "Release v1.0.0"
+git push origin v1.0.0
+```
+
+Use `vMAJOR.MINOR.PATCH` for stable releases, or append `-alpha.N`, `-beta.N`
+or `-rc.N` for prereleases (for example, `v1.1.0-beta.1`).
+The workflow publishes ZIP and tar.gz archives containing the include, example,
+documentation, license and dependency list, plus `SHA256SUMS` and automatically
+generated release notes. The required `amx_assembly` headers are included;
+open.mp and PawnPlus must be installed separately.
 
 ## AI disclosure
 
 AI tools assisted with parts of the code and documentation. Review the source and test the library on your own server before using it in production.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
+`pp-va.inc` contains code adapted from YSI's y_va by Alex "Y_Less" Cole and contributors, distributed under the Mozilla Public License 1.1 (included in [LICENSE](LICENSE)); attribution is preserved in the source header. The bundled `amx_assembly` headers retain their original license notices.
